@@ -1,10 +1,19 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import ProtectedRoute from "./components/ProtectedRoute";
-import AdminDashboard from "./pages/AdminDashboard";
-import DoctorDashboard from "./pages/DoctorDashboard";
+import AdminDashboardPage from "./pages/admin/AdminDashboardPage";
+import AdminDoctorFormPage from "./pages/admin/AdminDoctorFormPage";
+import AdminDoctorsPage from "./pages/admin/AdminDoctorsPage";
+import DoctorAppointmentsPage from "./pages/doctor/DoctorAppointmentsPage";
+import DoctorDashboardPage from "./pages/doctor/DoctorDashboardPage";
+import DoctorSettingsPage from "./pages/doctor/DoctorSettingsPage";
 import LandingPage from "./pages/LandingPage";
 import LoginPage from "./pages/LoginPage";
-import PatientDashboard from "./pages/PatientDashboard";
+import PatientAppointmentBookingPage from "./pages/patient/PatientAppointmentBookingPage";
+import PatientAppointmentsPage from "./pages/patient/PatientAppointmentsPage";
+import PatientDashboardPage from "./pages/patient/PatientDashboardPage";
+import PatientDoctorDetailsPage from "./pages/patient/PatientDoctorDetailsPage";
+import PatientDoctorsPage from "./pages/patient/PatientDoctorsPage";
+import PatientSettingsPage from "./pages/patient/PatientSettingsPage";
 import RegisterPage from "./pages/RegisterPage";
 
 function App() {
@@ -18,7 +27,7 @@ function App() {
         path="/patient"
         element={
           <ProtectedRoute allowedRoles={["patient"]}>
-            <PatientDashboard />
+            <PatientDashboardPage />
           </ProtectedRoute>
         }
       />
@@ -26,7 +35,7 @@ function App() {
         path="/patient/doctors"
         element={
           <ProtectedRoute allowedRoles={["patient"]}>
-            <PatientDashboard />
+            <PatientDoctorsPage />
           </ProtectedRoute>
         }
       />
@@ -34,7 +43,7 @@ function App() {
         path="/patient/doctors/:doctorId"
         element={
           <ProtectedRoute allowedRoles={["patient"]}>
-            <PatientDashboard />
+            <PatientDoctorDetailsPage />
           </ProtectedRoute>
         }
       />
@@ -42,7 +51,7 @@ function App() {
         path="/patient/appointments"
         element={
           <ProtectedRoute allowedRoles={["patient"]}>
-            <PatientDashboard />
+            <PatientAppointmentsPage />
           </ProtectedRoute>
         }
       />
@@ -50,7 +59,7 @@ function App() {
         path="/patient/appointments/new"
         element={
           <ProtectedRoute allowedRoles={["patient"]}>
-            <PatientDashboard />
+            <PatientAppointmentBookingPage />
           </ProtectedRoute>
         }
       />
@@ -58,7 +67,7 @@ function App() {
         path="/patient/settings"
         element={
           <ProtectedRoute allowedRoles={["patient"]}>
-            <PatientDashboard />
+            <PatientSettingsPage />
           </ProtectedRoute>
         }
       />
@@ -66,7 +75,7 @@ function App() {
         path="/doctor"
         element={
           <ProtectedRoute allowedRoles={["doctor"]}>
-            <DoctorDashboard />
+            <DoctorDashboardPage />
           </ProtectedRoute>
         }
       />
@@ -74,7 +83,7 @@ function App() {
         path="/doctor/appointments"
         element={
           <ProtectedRoute allowedRoles={["doctor"]}>
-            <DoctorDashboard />
+            <DoctorAppointmentsPage />
           </ProtectedRoute>
         }
       />
@@ -82,7 +91,7 @@ function App() {
         path="/doctor/profile"
         element={
           <ProtectedRoute allowedRoles={["doctor"]}>
-            <DoctorDashboard />
+            <DoctorSettingsPage />
           </ProtectedRoute>
         }
       />
@@ -90,7 +99,7 @@ function App() {
         path="/admin"
         element={
           <ProtectedRoute allowedRoles={["admin"]}>
-            <AdminDashboard />
+            <AdminDashboardPage />
           </ProtectedRoute>
         }
       />
@@ -98,7 +107,7 @@ function App() {
         path="/admin/doctors"
         element={
           <ProtectedRoute allowedRoles={["admin"]}>
-            <AdminDashboard />
+            <AdminDoctorsPage />
           </ProtectedRoute>
         }
       />
@@ -106,7 +115,15 @@ function App() {
         path="/admin/doctors/new"
         element={
           <ProtectedRoute allowedRoles={["admin"]}>
-            <AdminDashboard />
+            <AdminDoctorFormPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin/doctors/:doctorId/edit"
+        element={
+          <ProtectedRoute allowedRoles={["admin"]}>
+            <AdminDoctorFormPage />
           </ProtectedRoute>
         }
       />
