@@ -17,7 +17,7 @@ function AdminPortalLayout({ title, subtitle, error, message, isLoading, childre
           <h2>MedAdmin</h2>
           <p>CLINICAL EXCELLENCE</p>
         </div>
-        <small>Main Menu</small>
+        {/* <small>Main Menu</small> */}
         <nav className="admin-nav">
           <NavLink className="admin-nav-item" end to="/admin">
             Dashboard
@@ -39,10 +39,9 @@ function AdminPortalLayout({ title, subtitle, error, message, isLoading, childre
       </aside>
 
       <div className="admin-content">
-        <header className="admin-topbar">
-          <input placeholder="Search doctors..." type="search" />
+        {/* <header className="admin-topbar">
           <span>Hospital Management</span>
-        </header>
+        </header> */}
 
         <section className="admin-welcome">
           <h1>{title}</h1>

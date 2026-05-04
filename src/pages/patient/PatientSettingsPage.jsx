@@ -4,8 +4,6 @@ import usePatientPortal from "../../features/patient/usePatientPortal";
 function PatientSettingsPage() {
   const {
     error,
-    getNotificationId,
-    handleMarkRead,
     handleSaveProfile,
     isEditingProfile,
     isLoading,
@@ -22,7 +20,8 @@ function PatientSettingsPage() {
       error={error}
       isLoading={isLoading}
       message={message}
-      subtitle="Manage your profile and notifications."
+      notificationCount={notifications.length}
+      subtitle="Manage your profile details."
       title="Settings"
     >
       <section className="settings-page-content">
@@ -145,28 +144,6 @@ function PatientSettingsPage() {
           ) : null}
         </article>
 
-        <article className="white-panel settings-section">
-          <div className="settings-head">
-            <h3>Notifications</h3>
-          </div>
-          <div className="settings-grid">
-            {notifications.map((notification) => (
-              <div key={getNotificationId(notification) || notification.title}>
-                <small>{notification.title || "Notification"}</small>
-                <p>{notification.message || notification.text || "No details provided."}</p>
-                {getNotificationId(notification) ? (
-                  <button
-                    className="btn-secondary"
-                    onClick={() => handleMarkRead(getNotificationId(notification))}
-                    type="button"
-                  >
-                    Mark as Read
-                  </button>
-                ) : null}
-              </div>
-            ))}
-          </div>
-        </article>
       </section>
     </PatientPortalLayout>
   );

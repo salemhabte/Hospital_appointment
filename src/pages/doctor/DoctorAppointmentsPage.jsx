@@ -12,11 +12,13 @@ function DoctorAppointmentsPage() {
     appointments,
     currentPage,
     dashboardStats,
+    fetchedAppointments,
     paginatedAppointments,
     profileForm,
     setActiveFilter,
-    setCurrentPage,
     handleStatusUpdate,
+    goToNextPage,
+    goToPreviousPage,
     totalPages,
   } = useDoctorPortal();
 
@@ -41,7 +43,7 @@ function DoctorAppointmentsPage() {
           </article>
           <article className="white-panel appt-stat-card">
             <small>Loaded Items</small>
-            <strong>{appointments.length}</strong>
+            <strong>{fetchedAppointments.length}</strong>
           </article>
         </div>
 
@@ -55,7 +57,7 @@ function DoctorAppointmentsPage() {
                   onClick={() => setActiveFilter(filterKey)}
                   type="button"
                 >
-                  {filterKey}
+                  {filterKey.charAt(0).toUpperCase() + filterKey.slice(1)}
                 </button>
               ))}
             </div>
@@ -67,7 +69,6 @@ function DoctorAppointmentsPage() {
                 <th>Patient</th>
                 <th>Date</th>
                 <th>Time</th>
-                <th>Type</th>
                 <th>Status</th>
                 <th>Actions</th>
               </tr>
@@ -83,7 +84,6 @@ function DoctorAppointmentsPage() {
                   </td>
                   <td>{item.date || "-"}</td>
                   <td>{item.time || "-"}</td>
-                  <td>{item.type || "Consultation"}</td>
                   <td>
                     <span
                       className={`status-pill ${STATUS_TO_STYLE[String(item.status || "").toLowerCase()] || "booked"}`}
@@ -113,7 +113,7 @@ function DoctorAppointmentsPage() {
               ))}
               {!appointments.length ? (
                 <tr>
-                  <td colSpan="6">No appointments found for this filter.</td>
+                  <td colSpan="5">No appointments found for this filter.</td>
                 </tr>
               ) : null}
             </tbody>
@@ -125,7 +125,7 @@ function DoctorAppointmentsPage() {
             <div className="pagination">
               <button
                 disabled={currentPage <= 1}
-                onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
+                onClick={goToPreviousPage}
                 type="button"
               >
                 Previous
@@ -135,7 +135,7 @@ function DoctorAppointmentsPage() {
               </button>
               <button
                 disabled={currentPage >= totalPages}
-                onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
+                onClick={goToNextPage}
                 type="button"
               >
                 Next

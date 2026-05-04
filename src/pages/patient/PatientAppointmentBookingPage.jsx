@@ -1,9 +1,13 @@
 import { Link } from "react-router-dom";
 import PatientPortalLayout from "../../features/patient/PatientPortalLayout";
+import usePatientPortal from "../../features/patient/usePatientPortal";
 
 function PatientAppointmentBookingPage() {
+  const { notifications } = usePatientPortal();
+
   return (
     <PatientPortalLayout
+      notificationCount={notifications.length}
       subtitle="Select a doctor and choose your preferred schedule."
       title="Book Appointment"
     >

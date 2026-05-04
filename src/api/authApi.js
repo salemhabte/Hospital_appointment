@@ -2,14 +2,25 @@ import { apiClient } from "./httpClient";
 
 function normalizeAuthResponse(response) {
   const payload = response?.data || response;
+  const dataPayload = payload?.data || {};
+
+  const user =
+    payload?.user ||
+    dataPayload?.user ||
+    (payload?.email ? payload : null) ||
+    (dataPayload?.email ? dataPayload : null) ||
+    null;
+
   return {
     token:
       payload?.token ||
       payload?.accessToken ||
-      payload?.data?.token ||
-      payload?.data?.accessToken ||
+      dataPayload?.token ||
+      dataPayload?.accessToken ||
       null,
-    user: payload?.user || payload?.data?.user || null,
+    refreshToken:
+      payload?.refreshToken || dataPayload?.refreshToken || null,
+    user,
   };
 }
 
@@ -23,6 +34,15 @@ async function registerRequest(payload) {
   return normalizeAuthResponse(response);
 }
 
+async function refreshTokenRequest(refreshToken) {
+  const response = await apiClient.post("/auth/refresh", { refreshToken });
+  const payload = response?.data || response;
+  return {
+    accessToken: payload?.accessToken || payload?.token || null,
+    refreshToken: payload?.refreshToken || null,
+  };
+}
+
 async function getProfileRequest(token) {
   const options = token
     ? { headers: { Authorization: `Bearer ${token}` } }
@@ -32,4 +52,4 @@ async function getProfileRequest(token) {
   return payload?.user || payload;
 }
 
-export { getProfileRequest, loginRequest, registerRequest };
+export { getProfileRequest, loginRequest, refreshTokenRequest, registerRequest };

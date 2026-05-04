@@ -11,7 +11,7 @@ function AdminDoctorsPage() {
       error={error}
       isLoading={isLoading}
       message={message}
-      subtitle="Admin endpoints are now connected to live API calls."
+      // subtitle="Admin endpoints are now connected to live API calls."
       title="Doctors Management"
     >
       <section className="admin-doctors-page">

@@ -1,7 +1,15 @@
 import { NavLink } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 
-function PatientPortalLayout({ title, subtitle, children, error, message, isLoading }) {
+function PatientPortalLayout({
+  title,
+  subtitle,
+  children,
+  error,
+  message,
+  isLoading,
+  notificationCount = 0,
+}) {
   const { currentUser, logout } = useAuth();
 
   return (
@@ -23,6 +31,10 @@ function PatientPortalLayout({ title, subtitle, children, error, message, isLoad
           </NavLink>
         </nav>
         <div className="sidebar-bottom">
+          <div className="profile-chip">
+            <strong>{currentUser?.name || "Patient"}</strong>
+            <span>Patient Portal</span>
+          </div>
           <NavLink className="nav-item" to="/patient/settings">
             Settings
           </NavLink>
@@ -33,20 +45,16 @@ function PatientPortalLayout({ title, subtitle, children, error, message, isLoad
       </aside>
 
       <div className="patient-content">
-        <header className="patient-topbar">
-          <input
-            type="search"
-            className="search-input"
-            placeholder="Search medical records, doctors..."
-          />
-          <div className="topbar-right">
-            <div className="profile-chip">
-              <strong>{currentUser?.name || "Patient"}</strong>
-              <span>Patient Portal</span>
-            </div>
-          </div>
-        </header>
-
+        <div className="patient-header-actions">
+          <NavLink className="patient-notification-link" to="/patient/notifications">
+            <span aria-hidden="true" className="patient-notification-icon">
+              🔔
+            </span>
+            {notificationCount > 0 ? (
+              <span className="patient-notification-badge">{notificationCount}</span>
+            ) : null}
+          </NavLink>
+        </div>
         <section className="welcome-section">
           <h1>{title}</h1>
           <p>{subtitle}</p>

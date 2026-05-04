@@ -4,8 +4,10 @@ import { ApiError } from "../api/httpClient";
 import { ENABLE_MOCK_AUTH } from "../config/env";
 import {
   clearStoredAuth,
+  getStoredRefreshToken,
   getStoredToken,
   getStoredUser,
+  setStoredRefreshToken,
   setStoredToken,
   setStoredUser,
 } from "../utils/authStorage";
@@ -53,7 +55,7 @@ export function AuthProvider({ children }) {
     };
   };
 
-  const persistAuth = ({ user, token = null }) => {
+  const persistAuth = ({ user, token = null, refreshToken = null }) => {
     const safeUser = {
       ...user,
       role: normalizeRole(user?.role),
@@ -62,6 +64,7 @@ export function AuthProvider({ children }) {
     setCurrentUser(safeUser);
     setStoredUser(safeUser);
     setStoredToken(token);
+    setStoredRefreshToken(refreshToken);
   };
 
   const resolveUserWithFallback = async (userFromAuth, token, fallbackInput) => {
@@ -84,23 +87,33 @@ export function AuthProvider({ children }) {
   };
 
   const login = async ({ email, password }) => {
-    if (!email || !password) {
+    const normalizedEmail = String(email || "").trim().toLowerCase();
+    const normalizedPassword = String(password || "");
+
+    if (!normalizedEmail || !normalizedPassword) {
       return { ok: false, message: "Please fill all fields." };
     }
 
     try {
-      const { user, token } = await loginRequest({ email, password });
-      const resolvedUser = await resolveUserWithFallback(user, token, { email });
+      const { user, token, refreshToken } = await loginRequest({
+        email: normalizedEmail,
+        password: normalizedPassword,
+      });
+      const resolvedUser = await resolveUserWithFallback(user, token, { email: normalizedEmail });
 
-      persistAuth({ user: resolvedUser, token });
+      persistAuth({ user: resolvedUser, token, refreshToken });
       return {
         ok: true,
-        role: normalizeRole(resolvedUser.role || resolveRoleFromEmail(email)),
+        role: normalizeRole(resolvedUser.role || resolveRoleFromEmail(normalizedEmail)),
       };
     } catch (error) {
       if (ENABLE_MOCK_AUTH) {
         const user = buildMockUser({ email });
-        persistAuth({ user, token: `mock-token-${user.id}` });
+        persistAuth({
+          user,
+          token: `mock-token-${user.id}`,
+          refreshToken: `mock-refresh-token-${user.id}`,
+        });
         return { ok: true, role: user.role, isMock: true };
       }
 
@@ -118,7 +131,7 @@ export function AuthProvider({ children }) {
     }
 
     try {
-      const { user, token } = await registerRequest({
+      const { user, token, refreshToken } = await registerRequest({
         name,
         email,
         password,
@@ -129,7 +142,7 @@ export function AuthProvider({ children }) {
         role: role || "patient",
       });
 
-      persistAuth({ user: resolvedUser, token });
+      persistAuth({ user: resolvedUser, token, refreshToken });
       return {
         ok: true,
         role: normalizeRole(resolvedUser.role || role || "patient"),
@@ -137,7 +150,11 @@ export function AuthProvider({ children }) {
     } catch (error) {
       if (ENABLE_MOCK_AUTH) {
         const user = buildMockUser({ name, email, role });
-        persistAuth({ user, token: `mock-token-${user.id}` });
+        persistAuth({
+          user,
+          token: `mock-token-${user.id}`,
+          refreshToken: `mock-refresh-token-${user.id}`,
+        });
         return { ok: true, role: user.role, isMock: true };
       }
 
@@ -159,9 +176,10 @@ export function AuthProvider({ children }) {
 
     const bootstrapAuth = async () => {
       const token = getStoredToken();
+      const refreshToken = getStoredRefreshToken();
       const storedUser = getStoredUser();
 
-      if (!token || !storedUser) {
+      if ((!token && !refreshToken) || !storedUser) {
         if (isMounted) {
           setIsAuthLoading(false);
         }
@@ -171,7 +189,7 @@ export function AuthProvider({ children }) {
       try {
         const profile = await getProfileRequest();
         if (isMounted) {
-          persistAuth({ user: profile, token });
+          persistAuth({ user: profile, token: getStoredToken(), refreshToken: getStoredRefreshToken() });
         }
       } catch {
         if (!ENABLE_MOCK_AUTH && isMounted) {

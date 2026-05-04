@@ -41,10 +41,9 @@ function DoctorPortalLayout({ profileName, profileSpecialty, children }) {
       </aside>
 
       <div className="doctor-content">
-        <header className="doctor-topbar">
-          <input placeholder="Search patients, records, or labs..." type="search" />
+        {/* <header className="doctor-topbar">
           <span>{profileName || "Doctor"}</span>
-        </header>
+        </header> */}
 
         {children}
       </div>

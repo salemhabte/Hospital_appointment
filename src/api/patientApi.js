@@ -25,8 +25,8 @@ function bookAppointment(payload) {
   return apiClient.post("/appointments", payload);
 }
 
-function getMyAppointments(filter = "upcoming") {
-  return apiClient.get(`/appointments?filter=${encodeURIComponent(filter)}`);
+function getMyAppointments() {
+  return apiClient.get("/appointments");
 }
 
 function rescheduleAppointment(appointmentId, payload) {

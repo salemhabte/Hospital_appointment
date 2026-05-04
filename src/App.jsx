@@ -13,6 +13,7 @@ import PatientAppointmentsPage from "./pages/patient/PatientAppointmentsPage";
 import PatientDashboardPage from "./pages/patient/PatientDashboardPage";
 import PatientDoctorDetailsPage from "./pages/patient/PatientDoctorDetailsPage";
 import PatientDoctorsPage from "./pages/patient/PatientDoctorsPage";
+import PatientNotificationsPage from "./pages/patient/PatientNotificationsPage";
 import PatientSettingsPage from "./pages/patient/PatientSettingsPage";
 import RegisterPage from "./pages/RegisterPage";
 
@@ -68,6 +69,14 @@ function App() {
         element={
           <ProtectedRoute allowedRoles={["patient"]}>
             <PatientSettingsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/patient/notifications"
+        element={
+          <ProtectedRoute allowedRoles={["patient"]}>
+            <PatientNotificationsPage />
           </ProtectedRoute>
         }
       />

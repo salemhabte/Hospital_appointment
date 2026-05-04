@@ -8,7 +8,6 @@ import useDoctorPortal, {
 
 function DoctorDashboardPage() {
   const {
-    activeFilter,
     dashboardStats,
     dataError,
     isLoading,
@@ -29,7 +28,6 @@ function DoctorDashboardPage() {
             <p>Live dashboard data from backend API</p>
           </div>
           <div className="briefing-meta">
-            <span>Filter: {activeFilter}</span>
             <span>Status: {isLoading ? "Refreshing..." : "Synced"}</span>
           </div>
         </article>

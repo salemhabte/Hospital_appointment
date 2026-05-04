@@ -4,8 +4,8 @@ function getDoctorDashboardStats() {
   return apiClient.get("/dashboard/doctor");
 }
 
-function getDoctorAppointments(filter = "upcoming") {
-  return apiClient.get(`/appointments?filter=${encodeURIComponent(filter)}`);
+function getDoctorAppointments() {
+  return apiClient.get("/appointments");
 }
 
 function updateAppointmentStatus(appointmentId, payload) {

@@ -11,6 +11,7 @@ function PatientDashboardPage() {
     isLoading,
     latestAppointment,
     message,
+    notifications,
     records,
     specialists,
   } = usePatientPortal();
@@ -20,6 +21,7 @@ function PatientDashboardPage() {
       error={error}
       isLoading={isLoading}
       message={message}
+      notificationCount={notifications.length}
       subtitle="Stay on top of your recent activity and next visit."
       title="Welcome back"
     >

@@ -11,6 +11,7 @@ function PatientDoctorsPage() {
     getDoctorId,
     isLoading,
     message,
+    notifications,
     setDoctorFilter,
   } = usePatientPortal();
 
@@ -19,6 +20,7 @@ function PatientDoctorsPage() {
       error={error}
       isLoading={isLoading}
       message={message}
+      notificationCount={notifications.length}
       subtitle="Find and review available specialists."
       title="Find a Specialist"
     >

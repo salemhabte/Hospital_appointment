@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   getDoctorAppointments,
   getDoctorDashboardStats,
@@ -20,7 +20,63 @@ export const STATUS_TO_STYLE = {
   booked: "booked",
 };
 
-export const FILTERS = ["today", "upcoming"];
+export const FILTERS = ["all", "today", "upcoming"];
+
+function getLocalDateKey(d = new Date()) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function getItemDateKey(item) {
+  const raw = item?.date;
+  if (!raw) return null;
+  if (typeof raw === "string") {
+    const dateOnly = raw.match(/^(\d{4}-\d{2}-\d{2})$/);
+    if (dateOnly) return dateOnly[1];
+  }
+  const parsed = new Date(raw);
+  if (!Number.isNaN(parsed.getTime())) {
+    return getLocalDateKey(parsed);
+  }
+  return null;
+}
+
+function getItemDateTime(item) {
+  const dateKey = getItemDateKey(item);
+  if (!dateKey) return null;
+  const timeStr = String(item?.time || "00:00").trim();
+  const match = /^(\d{1,2}):(\d{2})/.exec(timeStr);
+  const h = match ? Number(match[1]) : 0;
+  const min = match ? Number(match[2]) : 0;
+  const [y, mo, d] = dateKey.split("-").map(Number);
+  const dt = new Date(y, mo - 1, d, h, min, 0, 0);
+  return Number.isNaN(dt.getTime()) ? null : dt;
+}
+
+function matchesToday(item) {
+  const key = getItemDateKey(item);
+  return key != null && key === getLocalDateKey();
+}
+
+function matchesUpcoming(item, now = new Date()) {
+  const key = getItemDateKey(item);
+  if (!key) return false;
+  const todayKey = getLocalDateKey(now);
+  if (key > todayKey) return true;
+  if (key < todayKey) return false;
+  const dt = getItemDateTime(item);
+  if (!dt) return true;
+  return dt >= now;
+}
+
+function filterAppointmentsByTab(items, tab) {
+  if (tab === "all") return items;
+  if (tab === "today") return items.filter(matchesToday);
+  if (tab === "upcoming") return items.filter((item) => matchesUpcoming(item));
+  return items;
+}
 
 export const getAppointmentItemId = (item) => resolveEntityId(item);
 
@@ -35,9 +91,9 @@ function useDoctorPortal() {
   const [showChangePassword, setShowChangePassword] = useState(false);
   const [message, setMessage] = useState("");
   const [isLoading, setIsLoading] = useState(true);
-  const [activeFilter, setActiveFilter] = useState("upcoming");
+  const [activeFilter, setActiveFilter] = useState("all");
   const [currentPage, setCurrentPage] = useState(1);
-  const [appointments, setAppointments] = useState([]);
+  const [fetchedAppointments, setFetchedAppointments] = useState([]);
   const [notifications, setNotifications] = useState([]);
   const [dashboardStats, setDashboardStats] = useState({
     totalAppointments: 0,
@@ -62,6 +118,11 @@ function useDoctorPortal() {
     () => dashboardStats.recentAppointments || [],
     [dashboardStats.recentAppointments]
   );
+  const appointments = useMemo(
+    () => filterAppointmentsByTab(fetchedAppointments, activeFilter),
+    [activeFilter, fetchedAppointments]
+  );
+
   const pageSize = 5;
   const totalPages = Math.max(1, Math.ceil(appointments.length / pageSize));
   const paginatedAppointments = useMemo(() => {
@@ -69,13 +130,21 @@ function useDoctorPortal() {
     return appointments.slice(start, start + pageSize);
   }, [appointments, currentPage]);
 
-  const loadDoctorData = async (selectedFilter) => {
+  const goToPreviousPage = () => {
+    setCurrentPage((prev) => Math.max(1, prev - 1));
+  };
+
+  const goToNextPage = () => {
+    setCurrentPage((prev) => Math.min(totalPages, prev + 1));
+  };
+
+  const loadDoctorData = useCallback(async () => {
     setDataError("");
     setIsLoading(true);
     try {
       const [stats, appointmentData, alertData, profile] = await Promise.all([
         getDoctorDashboardStats(),
-        getDoctorAppointments(selectedFilter),
+        getDoctorAppointments(),
         getDoctorNotifications(),
         getDoctorProfile(),
       ]);
@@ -89,7 +158,7 @@ function useDoctorPortal() {
         upcomingAppointmentsCount: statsPayload?.upcomingAppointmentsCount ?? 0,
         recentAppointments: toArray(statsPayload?.recentAppointments),
       });
-      setAppointments(
+      setFetchedAppointments(
         toArray(
           appointmentsPayload?.appointments ||
             appointmentsPayload?.items ||
@@ -110,15 +179,19 @@ function useDoctorPortal() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    loadDoctorData(activeFilter);
-  }, [activeFilter]);
+    loadDoctorData();
+  }, [loadDoctorData]);
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [activeFilter, appointments.length]);
+  }, [activeFilter, fetchedAppointments.length]);
+
+  useEffect(() => {
+    setCurrentPage((prev) => Math.min(prev, totalPages));
+  }, [totalPages]);
 
   const handleProfileSubmit = async (event) => {
     event.preventDefault();
@@ -167,7 +240,7 @@ function useDoctorPortal() {
         notes: "Please bring your previous medical reports.",
       });
       setMessage(`Appointment ${status.toLowerCase()} successfully.`);
-      await loadDoctorData(activeFilter);
+      await loadDoctorData();
     } catch (error) {
       setFormError(error.message || "Failed to update appointment status.");
     }
@@ -177,8 +250,11 @@ function useDoctorPortal() {
     activeFilter,
     setActiveFilter,
     appointments,
+    fetchedAppointments,
     currentPage,
     setCurrentPage,
+    goToPreviousPage,
+    goToNextPage,
     dashboardStats,
     dataError,
     formError,

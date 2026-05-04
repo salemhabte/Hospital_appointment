@@ -5,12 +5,14 @@ import usePatientPortal from "../../features/patient/usePatientPortal";
 function PatientAppointmentsPage() {
   const {
     appointments,
+    appointmentFilter,
     error,
     formatDateDisplay,
     formatTimeDisplay,
     getAppointmentId,
     isLoading,
     message,
+    notifications,
     openRescheduleModal,
     rescheduleForm,
     setAppointmentFilter,
@@ -26,23 +28,40 @@ function PatientAppointmentsPage() {
       error={error}
       isLoading={isLoading}
       message={message}
+      notificationCount={notifications.length}
       subtitle="Track and manage your appointment schedule."
       title="Appointments"
     >
       <section className="appointments-page-content">
         <div className="appointments-head-row">
           <div className="appointments-tabs">
-            <button className="tab-btn" onClick={() => setAppointmentFilter("upcoming")} type="button">
+            <button
+              className={`tab-btn ${appointmentFilter === "all" ? "active" : ""}`}
+              onClick={() => setAppointmentFilter("all")}
+              type="button"
+            >
+              All
+            </button>
+            <button
+              className={`tab-btn ${appointmentFilter === "upcoming" ? "active" : ""}`}
+              onClick={() => setAppointmentFilter("upcoming")}
+              type="button"
+            >
               Upcoming
             </button>
-            <button className="tab-btn" onClick={() => setAppointmentFilter("past")} type="button">
+            <button
+              className={`tab-btn ${appointmentFilter === "past" ? "active" : ""}`}
+              onClick={() => setAppointmentFilter("past")}
+              type="button"
+            >
               Past
             </button>
-            <button className="tab-btn" onClick={() => setAppointmentFilter("today")} type="button">
+            <button
+              className={`tab-btn ${appointmentFilter === "today" ? "active" : ""}`}
+              onClick={() => setAppointmentFilter("today")}
+              type="button"
+            >
               Today
-            </button>
-            <button className="tab-btn" onClick={() => setAppointmentFilter("week")} type="button">
-              Week
             </button>
           </div>
           <Link className="btn-primary" to="/patient/appointments/new">
@@ -84,18 +103,24 @@ function PatientAppointmentsPage() {
                     </span>
                   </td>
                   <td>
-                    <div className="action-buttons">
-                      <button className="action-outline" onClick={() => openRescheduleModal(item)} type="button">
-                        Reschedule
-                      </button>
-                      <button
-                        className="action-danger"
-                        onClick={() => handleCancelAppointment(getAppointmentId(item))}
-                        type="button"
-                      >
-                        Cancel
-                      </button>
-                    </div>
+                    {["rejected", "cancelled"].includes(String(item.status || "").toLowerCase()) ? null : (
+                      <div className="action-buttons">
+                        <button
+                          className="action-outline"
+                          onClick={() => openRescheduleModal(item)}
+                          type="button"
+                        >
+                          Reschedule
+                        </button>
+                        <button
+                          className="action-danger"
+                          onClick={() => handleCancelAppointment(getAppointmentId(item))}
+                          type="button"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    )}
                   </td>
                 </tr>
               ))}

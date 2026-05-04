@@ -11,6 +11,7 @@ function PatientDoctorDetailsPage() {
     formatAvailability,
     isLoading,
     message,
+    notifications,
     selectedDoctor,
     setBookingForm,
     setShowBookingModal,
@@ -31,6 +32,7 @@ function PatientDoctorDetailsPage() {
       error={error}
       isLoading={isLoading}
       message={message}
+      notificationCount={notifications.length}
       subtitle="Doctor profile and booking details."
       title="Doctor Profile"
     >

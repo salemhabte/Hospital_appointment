@@ -54,6 +54,70 @@ const formatAvailability = (availability) => {
   return String(availability);
 };
 
+const getLocalDateKey = (d = new Date()) => {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+};
+
+const getAppointmentDateKey = (item) => {
+  const raw = item?.date;
+  if (!raw) return null;
+  if (typeof raw === "string") {
+    const dateOnly = raw.match(/^(\d{4}-\d{2}-\d{2})$/);
+    if (dateOnly) return dateOnly[1];
+  }
+  const parsed = new Date(raw);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return getLocalDateKey(parsed);
+};
+
+const getAppointmentDateTime = (item) => {
+  const dateKey = getAppointmentDateKey(item);
+  if (!dateKey) return null;
+  const timeStr = String(item?.time || "00:00").trim();
+  const timeMatch = /^(\d{1,2}):(\d{2})/.exec(timeStr);
+  const hour = timeMatch ? Number(timeMatch[1]) : 0;
+  const minute = timeMatch ? Number(timeMatch[2]) : 0;
+  const [y, m, d] = dateKey.split("-").map(Number);
+  const dateTime = new Date(y, m - 1, d, hour, minute, 0, 0);
+  return Number.isNaN(dateTime.getTime()) ? null : dateTime;
+};
+
+const filterAppointmentsByTab = (items, tab) => {
+  const now = new Date();
+  const todayKey = getLocalDateKey(now);
+
+  if (tab === "today") {
+    return items.filter((item) => getAppointmentDateKey(item) === todayKey);
+  }
+
+  if (tab === "past") {
+    return items.filter((item) => {
+      const key = getAppointmentDateKey(item);
+      if (!key) return false;
+      if (key < todayKey) return true;
+      if (key > todayKey) return false;
+      const dt = getAppointmentDateTime(item);
+      return dt ? dt < now : false;
+    });
+  }
+
+  if (tab === "upcoming") {
+    return items.filter((item) => {
+      const key = getAppointmentDateKey(item);
+      if (!key) return false;
+      if (key > todayKey) return true;
+      if (key < todayKey) return false;
+      const dt = getAppointmentDateTime(item);
+      return dt ? dt >= now : true;
+    });
+  }
+
+  return items;
+};
+
 function usePatientPortal({ doctorId } = {}) {
   const [dashboardData, setDashboardData] = useState({
     latestAppointment: null,
@@ -62,11 +126,11 @@ function usePatientPortal({ doctorId } = {}) {
   });
   const [doctors, setDoctors] = useState([]);
   const [selectedDoctor, setSelectedDoctor] = useState(null);
-  const [appointments, setAppointments] = useState([]);
+  const [fetchedAppointments, setFetchedAppointments] = useState([]);
   const [profile, setProfile] = useState(null);
   const [notifications, setNotifications] = useState([]);
   const [doctorFilter, setDoctorFilter] = useState("");
-  const [appointmentFilter, setAppointmentFilter] = useState("upcoming");
+  const [appointmentFilter, setAppointmentFilter] = useState("all");
   const [showBookingModal, setShowBookingModal] = useState(false);
   const [bookingForm, setBookingForm] = useState({
     date: new Date().toISOString().slice(0, 10),
@@ -97,6 +161,11 @@ function usePatientPortal({ doctorId } = {}) {
     });
   }, [doctorFilter, doctors]);
 
+  const appointments = useMemo(
+    () => filterAppointmentsByTab(fetchedAppointments, appointmentFilter),
+    [appointmentFilter, fetchedAppointments]
+  );
+
   const records = useMemo(() => {
     if (dashboardData.recentAppointments?.length) {
       return dashboardData.recentAppointments;
@@ -122,7 +191,7 @@ function usePatientPortal({ doctorId } = {}) {
         await Promise.all([
           getPatientDashboardData(),
           getDoctors(doctorFilter),
-          getMyAppointments(appointmentFilter),
+          getMyAppointments(),
           getPatientProfile(),
           getPatientNotifications(),
         ]);
@@ -139,7 +208,7 @@ function usePatientPortal({ doctorId } = {}) {
         topSpecialists: toArray(dashboardPayload?.topSpecialists),
       });
       setDoctors(toArray(doctorsPayload?.doctors || doctorsPayload?.items || doctorsPayload));
-      setAppointments(
+      setFetchedAppointments(
         toArray(
           appointmentsPayload?.appointments ||
             appointmentsPayload?.items ||
@@ -163,7 +232,7 @@ function usePatientPortal({ doctorId } = {}) {
 
   useEffect(() => {
     loadPortalData();
-  }, [appointmentFilter, doctorFilter]);
+  }, [doctorFilter]);
 
   useEffect(() => {
     if (!doctorId) {

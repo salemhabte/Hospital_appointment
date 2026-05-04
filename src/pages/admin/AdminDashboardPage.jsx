@@ -10,7 +10,6 @@ function AdminDashboardPage() {
       error={error}
       isLoading={isLoading}
       message={message}
-      subtitle="Admin endpoints are now connected to live API calls."
       title="Admin Dashboard"
     >
       <section className="doctor-kpis">

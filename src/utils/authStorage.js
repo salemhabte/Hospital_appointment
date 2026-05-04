@@ -1,4 +1,5 @@
 const TOKEN_KEY = "hospital.auth.token";
+const REFRESH_TOKEN_KEY = "hospital.auth.refreshToken";
 const USER_KEY = "hospital.auth.user";
 
 function getStoredToken() {
@@ -12,6 +13,19 @@ function setStoredToken(token) {
   }
 
   localStorage.setItem(TOKEN_KEY, token);
+}
+
+function getStoredRefreshToken() {
+  return localStorage.getItem(REFRESH_TOKEN_KEY);
+}
+
+function setStoredRefreshToken(token) {
+  if (!token) {
+    localStorage.removeItem(REFRESH_TOKEN_KEY);
+    return;
+  }
+
+  localStorage.setItem(REFRESH_TOKEN_KEY, token);
 }
 
 function getStoredUser() {
@@ -40,13 +54,16 @@ function setStoredUser(user) {
 
 function clearStoredAuth() {
   localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(REFRESH_TOKEN_KEY);
   localStorage.removeItem(USER_KEY);
 }
 
 export {
   clearStoredAuth,
+  getStoredRefreshToken,
   getStoredToken,
   getStoredUser,
+  setStoredRefreshToken,
   setStoredToken,
   setStoredUser,
 };
